@@ -100,7 +100,7 @@ class DetailsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(appBar: AppBar(backgroundColor: black, title: Text(car.name, style: const TextStyle(color: gold))), body: SingleChildScrollView(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Image.network(car.image, height: 260, fit: BoxFit.cover, errorBuilder: (, _, _) => Container(height: 260, color: const Color(0xFF333333), child: const Icon(Icons.directions_car, color: gold, size: 80))),
+      Image.network(car.image, height: 260, fit: BoxFit.cover, errorBuilder: (context, error, stackTrace) => Container(height: 260, color: const Color(0xFF333333), child: const Icon(Icons.directions_car, color: gold, size: 80))),
       Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(car.name, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.bold)),
         const SizedBox(height: 8),
