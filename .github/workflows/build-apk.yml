@@ -11,8 +11,7 @@ jobs:
           channel: stable
       - run: flutter create . --platforms=android --project-name saadawy_app
       - run: flutter pub get
-      - run: |
-    for i in 1 2 3; do flutter build apk --release && break || sleep 90; done
+      - run: | for i in 1 2 3; do flutter build apk --release && break || sleep 90; done
       - uses: actions/upload-artifact@v4
         with:
           name: app-release
