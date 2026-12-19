@@ -1,45 +1,205 @@
-class InstallmentPage extends StatefulWidget {
-  @override
-  _InstallmentPageState createState() => _InstallmentPageState();
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(const SaadawyApp());
 }
 
-class _InstallmentPageState extends State<InstallmentPage> {
-  final financeCtrl = TextEditingController();
-  final rateCtrl = TextEditingController();
-  final monthsCtrl = TextEditingController();
-  String result = '';
+class SaadawyApp extends StatelessWidget {
+  const SaadawyApp({super.key});
 
-  void calc() {
-    double finance = double.tryParse(financeCtrl.text) ?? 0;
-    double rate = double.tryParse(rateCtrl.text) ?? 0;
-    double months = double.tryParse(monthsCtrl.text) ?? 0;
-    if (finance <= 0 || months <= 0) return;
-    double years = months / 12;
-    double totalInterest = finance * (rate / 100) * years;
-    double total = finance + totalInterest;
-    double monthly = total / months;
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: 'Saadawy Automotive',
+      theme: ThemeData(
+        scaffoldBackgroundColor: const Color(0xFF111111),
+        primaryColor: const Color(0xFFFFC107),
+      ),
+      home: const CalculatorPage(),
+    );
+  }
+}
+
+class CalculatorPage extends StatefulWidget {
+  const CalculatorPage({super.key});
+
+  @override
+  State<CalculatorPage> createState() => _CalculatorPageState();
+}
+
+class _CalculatorPageState extends State<CalculatorPage> {
+  final amountController = TextEditingController();
+  final rateController = TextEditingController();
+  final monthsController = TextEditingController();
+
+  double totalInterest = 0;
+  double totalAmount = 0;
+  double monthly = 0;
+  bool showResult = false;
+
+  void calculate() {
+    final amount = double.tryParse(amountController.text) ?? 0;
+    final rate = double.tryParse(rateController.text) ?? 0;
+    final months = double.tryParse(monthsController.text) ?? 0;
+
+    if (amount <= 0 || months <= 0) return;
+
+    final interest = amount * (rate / 100) * (months / 12);
+    final total = amount + interest;
+
     setState(() {
-      result = 'إجمالي الفوائد: ${totalInterest.toStringAsFixed(0)} ج\nالإجمالي: ${total.toStringAsFixed(0)} ج\nالقسط الشهري: ${monthly.toStringAsFixed(0)} ج';
+      totalInterest = interest;
+      totalAmount = total;
+      monthly = total / months;
+      showResult = true;
     });
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('حاسبة التقسيط')),
-      body: Padding(
-        padding: EdgeInsets.all(16),
-        child: Column(
-          children: [
-            TextField(controller: financeCtrl, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: 'مبلغ التمويل')),
-            TextField(controller: rateCtrl, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: 'الفائدة % سنويا')),
-            TextField(controller: monthsCtrl, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: 'المدة بالشهور')),
-            SizedBox(height: 20),
-            ElevatedButton(onPressed: calc, child: Text('احسب')),
-            SizedBox(height: 20),
-            Text(result, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+      appBar: AppBar(
+        backgroundColor: const Color(0xFF111111),
+        centerTitle: true,
+        title: Column(
+          children: const [
+            Text(
+              'SAADAWY',
+              style: TextStyle(
+                color: Color(0xFFFFC107),
+                fontWeight: FontWeight.w900,
+                fontSize: 22,
+                letterSpacing: 3,
+              ),
+            ),
+            Text(
+              'AUTOMOTIVE',
+              style: TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.w500,
+                fontSize: 12,
+                letterSpacing: 6,
+              ),
+            ),
           ],
         ),
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const SizedBox(height: 10),
+            const Center(
+              child: Text(
+                'حاسبة التقسيط',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 24,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+            const SizedBox(height: 25),
+            _buildField(
+              controller: amountController,
+              label: 'مبلغ التمويل',
+            ),
+            const SizedBox(height: 15),
+            _buildField(
+              controller: rateController,
+              label: 'الفائدة % سنويا',
+            ),
+            const SizedBox(height: 15),
+            _buildField(
+              controller: monthsController,
+              label: 'المدة بالشهور',
+            ),
+            const SizedBox(height: 25),
+            ElevatedButton(
+              onPressed: calculate,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFFFFC107),
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+              child: const Text(
+                'احسب',
+                style: TextStyle(
+                  color: Colors.black,
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+            const SizedBox(height: 25),
+            if (showResult) ...[
+              _buildResult('إجمالي الفائدة', totalInterest),
+              const SizedBox(height: 12),
+              _buildResult('الإجمالي', totalAmount),
+              const SizedBox(height: 12),
+              _buildResult('القسط الشهري', monthly, isMain: true),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildField({
+    required TextEditingController controller,
+    required String label,
+  }) {
+    return TextField(
+      controller: controller,
+      keyboardType: TextInputType.number,
+      style: const TextStyle(color: Colors.white),
+      decoration: InputDecoration(
+        labelText: label,
+        labelStyle: const TextStyle(color: Colors.grey),
+        filled: true,
+        fillColor: const Color(0xFF1E1E1E),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: Color(0xFFFFC107)),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildResult(String title, double value, {bool isMain = false}) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: isMain ? const Color(0xFFFFC107) : const Color(0xFF1E1E1E),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            title,
+            style: TextStyle(
+              color: isMain ? Colors.black : Colors.white,
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          Text(
+            '${value.toStringAsFixed(0)} ج',
+            style: TextStyle(
+              color: isMain ? Colors.black : const Color(0xFFFFC107),
+              fontSize: 17,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ],
       ),
     );
   }
