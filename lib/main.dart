@@ -12,7 +12,8 @@ class Car {
 }
 
 const cars = [
-  Car('Skoda Octavia', 'Skoda', '1,850,000 ج.م', '2024', '0 كم', 'أوتوماتيك', 'https://images.unsplash.com/photo-1502877338535-766e1452684a?w=800'),
+  Car('Skoda Octavia', 'Skoda', '1,850,000 ج.م', '2027', '0 كم', 'أوتوماتيك', 'https://images.unsplash.com/photo-1502877338535-766e1452684a?w=800'),
+  Car('Skoda Octavia', 'Skoda', '1,900,000 ج.م', '2030', '0 كم', 'أوتوماتيك', 'https://images.unsplash.com/photo-1502877338535-766e1452684a?w=800'),
   Car('Skoda Superb', 'Skoda', '2,650,000 ج.م', '2024', '0 كم', 'أوتوماتيك', 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=800'),
   Car('Skoda Kodiaq', 'Skoda', '2,950,000 ج.م', '2024', '0 كم', 'أوتوماتيك', 'https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?w=800'),
   Car('Skoda Karoq', 'Skoda', '2,150,000 ج.م', '2023', '15,000 كم', 'أوتوماتيك', 'https://images.unsplash.com/photo-1542362567-b07e54358753?w=800'),
