@@ -126,13 +126,7 @@ class DetailsPage extends StatelessWidget {
   }
   Widget _row(String k, String v) => Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Text(k, style: const TextStyle(color: Colors.white70)), Text(v, style: const TextStyle(fontWeight: FontWeight.bold))]));
 }
- floatingActionButton: FloatingActionButton.extended(
-  onPressed: () {
-    Navigator.push(context, MaterialPageRoute(builder: (_) => InstallmentPage()));
-  },
-  label: Text('حاسبة التقسيط'),
-  icon: Icon(Icons.calculate),
-),
+ 
  class InstallmentPage extends StatefulWidget {
   @override
   _InstallmentPageState createState() => _InstallmentPageState();
