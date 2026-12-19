@@ -126,14 +126,14 @@ class DetailsPage extends StatelessWidget {
   }
   Widget _row(String k, String v) => Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Text(k, style: const TextStyle(color: Colors.white70)), Text(v, style: const TextStyle(fontWeight: FontWeight.bold))]));
 }
-[9:13 pm, 19/12/2026] Saadawy: floatingActionButton: FloatingActionButton.extended(
+ floatingActionButton: FloatingActionButton.extended(
   onPressed: () {
     Navigator.push(context, MaterialPageRoute(builder: (_) => InstallmentPage()));
   },
   label: Text('حاسبة التقسيط'),
   icon: Icon(Icons.calculate),
 ),
-[9:17 pm, 19/12/2026] Saadawy: class InstallmentPage extends StatefulWidget {
+ class InstallmentPage extends StatefulWidget {
   @override
   _InstallmentPageState createState() => _InstallmentPageState();
 }
