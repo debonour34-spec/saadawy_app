@@ -81,7 +81,7 @@ class _HomePageState extends State<HomePage> {
         Expanded(child: ListView.builder(itemCount: list.length, itemBuilder: (c, i) {
           final car = list[i];
           return GestureDetector(onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => DetailsPage(car: car))), child: Card(color: const Color(0xFF1E1E1E), margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)), child: Row(children: [
-            ClipRRect(borderRadius: const BorderRadius.horizontal(right: Radius.circular(16)), child: Image.network(car.image, width: 130, height: 110, fit: BoxFit.cover, errorBuilder: (, _, _) => Container(width: 130, height: 110, color: const Color(0xFF333333), child: const Icon(Icons.directions_car, color: gold, size: 50)))),
+            ClipRRect(borderRadius: const BorderRadius.horizontal(right: Radius.circular(16)), child: Image.network(car.image, width: 130, height: 110, fit: BoxFit.cover, errorBuilder: (context, error, stackTrace) => Container(width: 130, height: 110, color: const Color(0xFF333333), child: const Icon(Icons.directions_car, color: gold, size: 50)))),
             Expanded(child: Padding(padding: const EdgeInsets.all(12), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(car.name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17)), const SizedBox(height: 4), Text('${car.year} • ${car.km}', style: const TextStyle(color: Colors.white70)), const SizedBox(height: 6), Text(car.price, style: const TextStyle(color: gold, fontWeight: FontWeight.bold, fontSize: 16))]))) ,
             const Padding(padding: EdgeInsets.all(8), child: Icon(Icons.arrow_back_ios, color: gold, size: 16)),
           ])));
