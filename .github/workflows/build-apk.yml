@@ -1,17 +1,15 @@
 name: Build APK
-on:
-  workflow_dispatch:
+on: workflow_dispatch
 jobs:
   build:
-    runs-on:  macos-latest`
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
         with:
-          channel: stable
-      - run: flutter create . --platforms=android --project-name saadawy_app
+          flutter-version: '3.35.4'
       - run: flutter pub get
-      - run: | for i in 1 2 3; do flutter build apk --release && break || sleep 90; done
+      - run: flutter build apk --release
       - uses: actions/upload-artifact@v4
         with:
           name: app-release
