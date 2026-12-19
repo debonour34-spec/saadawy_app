@@ -75,6 +75,13 @@ class _HomePageState extends State<HomePage> {
     final list = cars.where((c) => (filter == 'الكل' || c.brand == filter) && c.name.toLowerCase().contains(search.toLowerCase())).toList();
     return Scaffold(
       appBar: AppBar(backgroundColor: black, centerTitle: true, title: const Column(children: [Text('السعداوي', style: TextStyle(color: gold, fontWeight: FontWeight.bold, fontSize: 26)), Text('SAADAWY MOTORS', style: TextStyle(color: Colors.white70, fontSize: 11, letterSpacing: 3))])),
+      floatingActionButton: FloatingActionButton.extended(
+  onPressed: () {
+    Navigator.push(context, MaterialPageRoute(builder: (_) => InstallmentPage()));
+  },
+  label: Text('حاسبة التقسيط'),
+  icon: Icon(Icons.calculate),
+),
       body: Column(children: [
         Padding(padding: const EdgeInsets.all(12), child: TextField(onChanged: (v) => setState(() => search = v), decoration: InputDecoration(hintText: 'ابحث عن عربية...', prefixIcon: const Icon(Icons.search, color: gold), filled: true, fillColor: const Color(0xFF222222), border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none)))),
         SingleChildScrollView(scrollDirection: Axis.horizontal, child: Row(children: ['الكل', 'Skoda', 'Audi', 'MG'].map((b) => Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: ChoiceChip(label: Text(b), selected: filter == b, selectedColor: gold, onSelected: (_) => setState(() => filter = b)))).toList())),
