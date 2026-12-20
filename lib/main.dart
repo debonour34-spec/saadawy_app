@@ -29,26 +29,36 @@ class CalculatorPage extends StatefulWidget {
 }
 
 class _CalculatorPageState extends State<CalculatorPage> {
-  final amountController = TextEditingController();
+  final priceController = TextEditingController();
+  final financeController = TextEditingController();
+  final cashbackRateController = TextEditingController();
   final rateController = TextEditingController();
   final monthsController = TextEditingController();
 
+  double cashbackValue = 0;
+  double downPayment = 0;
   double totalInterest = 0;
   double totalAmount = 0;
   double monthly = 0;
   bool showResult = false;
 
   void calculate() {
-    final amount = double.tryParse(amountController.text) ?? 0;
+    final price = double.tryParse(priceController.text) ?? 0;
+    final finance = double.tryParse(financeController.text) ?? 0;
+    final cashbackRate = double.tryParse(cashbackRateController.text) ?? 0;
     final rate = double.tryParse(rateController.text) ?? 0;
     final months = double.tryParse(monthsController.text) ?? 0;
 
-    if (amount <= 0 || months <= 0) return;
+    if (price <= 0 || finance <= 0 || months <= 0) return;
 
-    final interest = amount * (rate / 100) * (months / 12);
-    final total = amount + interest;
+    final cashback = finance * (cashbackRate / 100);
+    final down = price - finance - cashback;
+    final interest = finance * (rate / 100) * (months / 12);
+    final total = finance + interest;
 
     setState(() {
+      cashbackValue = cashback;
+      downPayment = down;
       totalInterest = interest;
       totalAmount = total;
       monthly = total / months;
@@ -102,20 +112,15 @@ class _CalculatorPageState extends State<CalculatorPage> {
               ),
             ),
             const SizedBox(height: 25),
-            _buildField(
-              controller: amountController,
-              label: 'مبلغ التمويل',
-            ),
+            _buildField(controller: priceController, label: 'سعر السيارة'),
             const SizedBox(height: 15),
-            _buildField(
-              controller: rateController,
-              label: 'الفائدة % سنويا',
-            ),
+            _buildField(controller: financeController, label: 'مبلغ التمويل'),
             const SizedBox(height: 15),
-            _buildField(
-              controller: monthsController,
-              label: 'المدة بالشهور',
-            ),
+            _buildField(controller: cashbackRateController, label: 'نسبة الكاش باك %'),
+            const SizedBox(height: 15),
+            _buildField(controller: rateController, label: 'الفائدة % سنويا'),
+            const SizedBox(height: 15),
+            _buildField(controller: monthsController, label: 'المدة بالشهور'),
             const SizedBox(height: 25),
             ElevatedButton(
               onPressed: calculate,
@@ -137,6 +142,10 @@ class _CalculatorPageState extends State<CalculatorPage> {
             ),
             const SizedBox(height: 25),
             if (showResult) ...[
+              _buildResult('قيمة الكاش باك', cashbackValue),
+              const SizedBox(height: 12),
+              _buildResult('المقدم', downPayment),
+              const SizedBox(height: 12),
               _buildResult('إجمالي الفائدة', totalInterest),
               const SizedBox(height: 12),
               _buildResult('الإجمالي', totalAmount),
