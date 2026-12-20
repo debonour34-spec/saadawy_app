@@ -1,214 +1,128 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
-void main() {
-  runApp(const SaadawyApp());
-}
+void main() => runApp(SaadawyApp());
 
 class SaadawyApp extends StatelessWidget {
-  const SaadawyApp({super.key});
-
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'Saadawy Automotive',
-      theme: ThemeData(
-        scaffoldBackgroundColor: const Color(0xFF111111),
-        primaryColor: const Color(0xFFFFC107),
-      ),
-      home: const CalculatorPage(),
+      theme: ThemeData.dark().copyWith(scaffoldBackgroundColor: Color(0xFF111111)),
+      home: HomePage(),
     );
   }
 }
 
-class CalculatorPage extends StatefulWidget {
-  const CalculatorPage({super.key});
-
+class HomePage extends StatefulWidget {
   @override
-  State<CalculatorPage> createState() => _CalculatorPageState();
+  _HomePageState createState() => _HomePageState();
 }
 
-class _CalculatorPageState extends State<CalculatorPage> {
-  final priceController = TextEditingController();
-  final financeController = TextEditingController();
-  final cashbackRateController = TextEditingController();
-  final rateController = TextEditingController();
-  final monthsController = TextEditingController();
+class _HomePageState extends State<HomePage> {
+  final priceC = TextEditingController();
+  final financeC = TextEditingController();
+  final cashRateC = TextEditingController();
+  final rateC = TextEditingController();
+  final monthsC = TextEditingController();
+  double cashback = 0, down = 0, interest = 0, total = 0, monthly = 0;
+  bool show = false;
 
-  double cashbackValue = 0;
-  double downPayment = 0;
-  double totalInterest = 0;
-  double totalAmount = 0;
-  double monthly = 0;
-  bool showResult = false;
-
-  void calculate() {
-    final price = double.tryParse(priceController.text) ?? 0;
-    final finance = double.tryParse(financeController.text) ?? 0;
-    final cashbackRate = double.tryParse(cashbackRateController.text) ?? 0;
-    final rate = double.tryParse(rateController.text) ?? 0;
-    final months = double.tryParse(monthsController.text) ?? 0;
-
+  void calc() {
+    double price = double.tryParse(priceC.text) ?? 0;
+    double finance = double.tryParse(financeC.text) ?? 0;
+    double cashRate = double.tryParse(cashRateC.text) ?? 0;
+    double rate = double.tryParse(rateC.text) ?? 0;
+    double months = double.tryParse(monthsC.text) ?? 0;
     if (price <= 0 || finance <= 0 || months <= 0) return;
-
-    final cashback = finance * (cashbackRate / 100);
-    final down = price - finance - cashback;
-    final interest = finance * (rate / 100) * (months / 12);
-    final total = finance + interest;
-
     setState(() {
-      cashbackValue = cashback;
-      downPayment = down;
-      totalInterest = interest;
-      totalAmount = total;
+      cashback = finance * (cashRate / 100);
+      down = price - finance - cashback;
+      interest = finance * (rate / 100) * (months / 12);
+      total = finance + interest;
       monthly = total / months;
-      showResult = true;
+      show = true;
     });
+  }
+
+  Widget field(TextEditingController c, String hint) {
+    return Padding(
+      padding: EdgeInsets.only(bottom: 12),
+      child: TextField(
+        controller: c,
+        keyboardType: TextInputType.number,
+        decoration: InputDecoration(
+          hintText: hint,
+          filled: true,
+          fillColor: Color(0xFF1E1E1E),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+        ),
+      ),
+    );
+  }
+
+  Widget row(String label, double val, {bool main = false}) {
+    return Container(
+      margin: EdgeInsets.only(bottom: 10),
+      padding: EdgeInsets.all(16),
+      decoration: BoxDecoration(color: main ? Color(0xFFFFC107) : Color(0xFF1E1E1E), borderRadius: BorderRadius.circular(12)),
+      child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+        Text(label, style: TextStyle(color: main ? Colors.black : Colors.white, fontWeight: FontWeight.bold)),
+        Text('${val.round()} ج', style: TextStyle(color: main ? Colors.black : Color(0xFFFFC107), fontWeight: FontWeight.bold)),
+      ]),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: const Color(0xFF111111),
-        centerTitle: true,
-        title: Column(
-          children: const [
-            Text(
-              'SAADAWY',
-              style: TextStyle(
-                color: Color(0xFFFFC107),
-                fontWeight: FontWeight.w900,
-                fontSize: 22,
-                letterSpacing: 3,
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: EdgeInsets.all(20),
+          child: Column(
+            children: [
+              // اللوجو
+              ClipRRect(
+                borderRadius: BorderRadius.circular(100),
+                child: Image.asset('assets/logo.png', height: 130, width: 130, fit: BoxFit.cover),
               ),
-            ),
-            Text(
-              'AUTOMOTIVE',
-              style: TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.w500,
-                fontSize: 12,
-                letterSpacing: 6,
-              ),
-            ),
-          ],
-        ),
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const SizedBox(height: 10),
-            const Center(
-              child: Text(
-                'حاسبة التقسيط',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
+              SizedBox(height: 6),
+              Text('SAADAWY', style: TextStyle(color: Color(0xFFFFC107), fontSize: 26, fontWeight: FontWeight.bold, letterSpacing: 4)),
+              Text('AUTOMOTIVE', style: TextStyle(color: Colors.white, fontSize: 12, letterSpacing: 6)),
+              GestureDetector(
+                onTap: () async { final u = Uri.parse('tel:01155236281'); if (await canLaunchUrl(u)) await launchUrl(u); },
+                child: Padding(
+                  padding: EdgeInsets.only(top: 6),
+                  child: Text('01155236281', style: TextStyle(color: Color(0xFFFFC107), fontSize: 16, fontWeight: FontWeight.bold)),
                 ),
               ),
-            ),
-            const SizedBox(height: 25),
-            _buildField(controller: priceController, label: 'سعر السيارة'),
-            const SizedBox(height: 15),
-            _buildField(controller: financeController, label: 'مبلغ التمويل'),
-            const SizedBox(height: 15),
-            _buildField(controller: cashbackRateController, label: 'نسبة الكاش باك %'),
-            const SizedBox(height: 15),
-            _buildField(controller: rateController, label: 'الفائدة % سنويا'),
-            const SizedBox(height: 15),
-            _buildField(controller: monthsController, label: 'المدة بالشهور'),
-            const SizedBox(height: 25),
-            ElevatedButton(
-              onPressed: calculate,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFFFC107),
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+              SizedBox(height: 20),
+              Text('حاسبة التقسيط', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+              SizedBox(height: 16),
+              field(priceC, 'سعر السيارة'),
+              field(financeC, 'مبلغ التمويل'),
+              field(cashRateC, 'نسبة الكاش باك %'),
+              field(rateC, 'الفائدة % سنويا'),
+              field(monthsC, 'المدة بالشهور'),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: calc,
+                  style: ElevatedButton.styleFrom(backgroundColor: Color(0xFFFFC107), foregroundColor: Colors.black, padding: EdgeInsets.all(16), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
+                  child: Text('احسب', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                 ),
               ),
-              child: const Text(
-                'احسب',
-                style: TextStyle(
-                  color: Colors.black,
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-            const SizedBox(height: 25),
-            if (showResult) ...[
-              _buildResult('قيمة الكاش باك', cashbackValue),
-              const SizedBox(height: 12),
-              _buildResult('المقدم', downPayment),
-              const SizedBox(height: 12),
-              _buildResult('إجمالي الفائدة', totalInterest),
-              const SizedBox(height: 12),
-              _buildResult('الإجمالي', totalAmount),
-              const SizedBox(height: 12),
-              _buildResult('القسط الشهري', monthly, isMain: true),
+              if (show) ...[
+                SizedBox(height: 16),
+                row('قيمة الكاش باك', cashback),
+                row('المقدم', down),
+                row('إجمالي الفائدة', interest),
+                row('الإجمالي', total),
+                row('القسط الشهري', monthly, main: true),
+              ],
             ],
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildField({
-    required TextEditingController controller,
-    required String label,
-  }) {
-    return TextField(
-      controller: controller,
-      keyboardType: TextInputType.number,
-      style: const TextStyle(color: Colors.white),
-      decoration: InputDecoration(
-        labelText: label,
-        labelStyle: const TextStyle(color: Colors.grey),
-        filled: true,
-        fillColor: const Color(0xFF1E1E1E),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFFFFC107)),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildResult(String title, double value, {bool isMain = false}) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: isMain ? const Color(0xFFFFC107) : const Color(0xFF1E1E1E),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            title,
-            style: TextStyle(
-              color: isMain ? Colors.black : Colors.white,
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-            ),
           ),
-          Text(
-            '${value.toStringAsFixed(0)} ج',
-            style: TextStyle(
-              color: isMain ? Colors.black : const Color(0xFFFFC107),
-              fontSize: 17,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
